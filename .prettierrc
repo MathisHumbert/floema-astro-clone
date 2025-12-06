@@ -30,6 +30,12 @@
       "options": {
         "parser": "css"
       }
+    },
+    {
+      "files": "*.scss",
+      "options": {
+        "parser": "scss"
+      }
     }
   ]
 }

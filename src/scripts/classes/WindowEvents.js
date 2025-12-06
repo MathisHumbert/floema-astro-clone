@@ -1,3 +1,5 @@
+import NormalizeWheel from "normalize-wheel";
+
 import Clock from "./Clock";
 import { lenis } from "./Scroll";
 import { responsive } from "./Responsive";
@@ -57,7 +59,9 @@ class WindowEvents {
   };
 
   onWheel = (event) => {
-    events.emit("wheel", event);
+    const normalizedWheel = NormalizeWheel(event);
+
+    events.emit("wheel", normalizedWheel);
   };
 
   update(time) {

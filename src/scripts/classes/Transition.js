@@ -8,11 +8,13 @@ import { lenis } from "../classes/Scroll";
 import { isDev } from "../utils/config";
 import { easeOut } from "../utils/easing";
 import { delay } from "../utils/math";
+import { events } from "../utils/events";
 
 export default class Transition {
-  constructor({ onContentReplaced, onLoadPage }) {
+  constructor({ onContentReplaced, onLoadPage, canvas }) {
     this.onContentReplaced = onContentReplaced;
     this.onLoadPage = onLoadPage;
+    this.canvas = canvas;
 
     this.createSwup();
   }
@@ -34,6 +36,7 @@ export default class Transition {
     });
 
     this.swup.hooks.on("animation:out:start", async () => {
+      this.canvas.hide();
       lenis.stop();
 
       document.documentElement.classList.remove("is-ready");
@@ -44,7 +47,7 @@ export default class Transition {
     });
 
     this.swup.hooks.on("content:replace", () => {
-      lenis.scrollTo(0, { immediate: true, force: true });
+      events.emit("page:changed", window.location.pathname);
 
       if (this.onContentReplaced) {
         this.onContentReplaced();
@@ -55,6 +58,8 @@ export default class Transition {
       if (this.onLoadPage) {
         await this.onLoadPage();
       }
+
+      this.canvas.show(window.location.pathname);
 
       document.documentElement.classList.add("is-ready");
 

@@ -1,54 +1,77 @@
 ---
 import { Icon } from "astro-icon/components";
+import type { Document } from "@prismicio/client/types/documents";
+
+import { client } from "../lib/prismic";
+import type { NavigationData } from "../types/prismic";
+
+interface Props {
+  title: string;
+}
+
+const navigation = (await client.getSingle(
+  "navigation",
+  {},
+)) as Document<NavigationData>;
+
+const { title } = Astro.props;
 ---
 
 <astro-navigation>
-  <nav
-    class="fixed left-0 top-0 w-full p-grid z-navigation pointer-events-none"
-  >
-    <ul class="flex items-center gap-grid">
-      <li class="w-col-1">
-        <Icon name="totoro" class="w-16 h-16 stroke-white" />
-      </li>
-      <li class="w-col-1">
-        <a href="/" class="text-xs uppercase p-0 pointer-events-auto">Home</a>
-      </li>
-      <li class="w-col-1">
-        <a href="/about" class="text-xs uppercase p-0 pointer-events-auto">
-          About
-        </a>
-      </li>
-      <li class="w-col-1">
-        <button class="menu-button text-xs uppercase p-0 pointer-events-auto">
-          Menu
-        </button>
-      </li>
+  <nav class="navigation">
+    <a href="/" aria-label={title} class="navigation__link">
+      <Icon name="icon" class="navigation__link__icon" />
+    </a>
+    <ul class="navigation__list">
+      {
+        navigation.data.list.map((item) => (
+          <li class="navigation__list__item" data-navigation-item>
+            <a href={`/${item.link.slug}`} class="navigation__list__link">
+              {item.text}
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </nav>
 </astro-navigation>
 
 <script>
+  import { gsap } from "gsap";
   import { events } from "../scripts/utils/events";
 
-  class AstroNavigation extends HTMLElement {
-    private button: HTMLElement | null = null;
+  class NavigationComponent extends HTMLElement {
+    element: HTMLElement | null = null;
+    items: HTMLElement[] = [];
 
     constructor() {
       super();
 
-      this.button = this.querySelector(".menu-button");
+      this.items = Array.from(this.querySelectorAll("[data-navigation-item]"));
     }
 
     connectedCallback() {
-      this.button?.addEventListener("click", this.onClick);
+      this.updateNavigation();
+
+      events.on("page:changed", (pathname: string) => {
+        this.updateNavigation(pathname);
+      });
     }
 
-    disconnectedCallback() {
-      this.button?.removeEventListener("click", this.onClick);
-    }
+    updateNavigation(pathname?: string) {
+      const template = pathname || window.location.pathname;
 
-    onClick = () => events.emit("menu:open");
+      if (this.items.length === 0) return;
+
+      if (template === "/about") {
+        gsap.set(this.items[0], { autoAlpha: 1 });
+        gsap.set(this.items[1], { autoAlpha: 0 });
+      } else {
+        gsap.set(this.items[0], { autoAlpha: 0 });
+        gsap.set(this.items[1], { autoAlpha: 1 });
+      }
+    }
   }
 
-  customElements.define("astro-navigation", AstroNavigation);
+  customElements.define("astro-navigation", NavigationComponent);
 </script>

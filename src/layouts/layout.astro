@@ -1,16 +1,19 @@
 ---
-import "@styles/index.css";
+import "@styles/index.scss";
 
 import Navigation from "../components/navigation.astro";
-import Footer from "../components/footer.astro";
-import Menu from "../components/menu.astro";
+import { client } from "../lib/prismic";
+import type { Document } from "@prismicio/client/types/documents";
+import type { MetaData } from "../types/prismic";
 
 interface Props {
   title: string;
-  nextPage: string;
+  className: string;
 }
 
-const { title, nextPage } = Astro.props;
+const { title, className, ...props } = Astro.props;
+
+const meta = (await client.getSingle("meta", {})) as Document<MetaData>;
 
 const isDev = import.meta.env.DEV;
 ---
@@ -55,25 +58,22 @@ const isDev = import.meta.env.DEV;
   <body>
     <script src="../scripts/index.js"></script>
 
-    <Navigation />
-    <Menu />
+    <Navigation title={meta.data.title} />
     {
       isDev ? (
         <main class="content">
-          <div id="swup" class="page">
+          <div id="swup" class:list={["page", className]} {...props}>
             <h1 class="sr-only">{title}</h1>
             <slot />
-            <Footer nextPage={nextPage} />
           </div>
         </main>
       ) : (
         <div id="scroll-wrapper">
           <div id="scroll-content">
             <main class="content">
-              <div id="swup" class="page">
+              <div id="swup" class:list={["page", className]} {...props}>
                 <h1 class="sr-only">{title}</h1>
                 <slot />
-                <Footer nextPage={nextPage} />
               </div>
             </main>
           </div>

@@ -1,10 +1,11 @@
 // @ts-check
 import { defineConfig } from "astro/config";
-import tailwindcss from "@tailwindcss/postcss";
 
 import sitemap from "@astrojs/sitemap";
 
 import icon from "astro-icon";
+
+import glsl from "vite-plugin-glsl";
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,12 +13,11 @@ export default defineConfig({
   server: {
     port: 3000,
   },
-  vite: {
-    css: {
-      postcss: {
-        plugins: [tailwindcss()],
-      },
-    },
-  },
+
   integrations: [sitemap(), icon()],
+
+  vite: {
+    // @ts-ignore
+    plugins: [glsl()],
+  },
 });

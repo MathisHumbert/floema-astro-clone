@@ -1,0 +1,95 @@
+---
+import Layout from "../../layouts/layout.astro";
+import { getHome, getCollections } from "../../lib/prismic";
+
+const home = await getHome();
+const collections = await getCollections();
+---
+
+<Layout
+  title="Collections"
+  className="collections"
+  data-background="#BC978C"
+  data-color="#F9F1E7"
+>
+  <div class="collections__wrapper">
+    <div class="collections__titles">
+      {
+        [0, 1, 2].map((_) => (
+          <div class="collections__titles__wrapper">
+            {collections.map((collection, index) => (
+              <div class="collections__titles__item">
+                <div class="collections__titles__label">
+                  <p class="home__titles__label__text">
+                    {home.data.collection} <br /> {index}
+                  </p>
+                </div>
+                <div class="collections__titles__title">
+                  <p class="collections__titles__title__text">
+                    {collection.data.title}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <div class="collections__gallery">
+      <div class="collections__gallery__wrapper">
+        {
+          collections.map((collection, index) =>
+            collection.data.products.map((product) => (
+              <a
+                href={`/collections/${product.products_product.slug}`}
+                class="collections__gallery__link"
+                data-index={index}
+              >
+                <figure class="collections__gallery__media" data-index={index}>
+                  <img
+                    src={product.products_product.data.image.url}
+                    alt={product.products_product.data.image.alt}
+                    class="collections__gallery__media__image"
+                  />
+                </figure>
+              </a>
+            )),
+          )
+        }
+      </div>
+    </div>
+    <div class="collections__content">
+      {
+        collections.map((collection, index) => (
+          <article
+            class={`collections__article ${index === 0 ? "collections__article--active" : ""}`}
+          >
+            <h2 class="collections__article__title">
+              <span class="collections__article__title__text">
+                {collection.data.title} {home.data.collection}
+              </span>
+            </h2>
+            <p
+              class="collections__article__description"
+              set:html={collection.data.description.replace(/\n/g, "<br>")}
+            />
+          </article>
+        ))
+      }
+    </div>
+    <div class="collections__mobile">
+      {
+        collections.map((collection, index) => (
+          <div class="collections__mobile__item">
+            <div class="collections__mobile__item__label">
+              {home.data.collection} <br /> {index}
+            </div>
+            <div class="collections__mobile__item__title">
+              {collection.data.title}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Layout>

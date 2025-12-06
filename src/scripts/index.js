@@ -5,13 +5,14 @@ import "./classes/Gsap";
 import AutoBind from "auto-bind";
 
 import Preloader from "./classes/Preloader";
-import Grid from "./classes/Grid";
 import Transition from "./classes/Transition";
 import AnimationManager from "./classes/AnimationManager";
+import Page from "./classes/Page";
 import { lenis } from "./classes/Scroll";
 
+import Canvas from "./canvas";
+
 import { events } from "./utils/events";
-import { isDev } from "./utils/config";
 
 class App {
   constructor() {
@@ -21,20 +22,26 @@ class App {
   }
 
   init() {
+    this.createPage();
+    this.createCanvas();
     this.createPreloader();
     this.createAnimationManager();
     this.createTransition();
-
-    if (isDev) {
-      this.createGrid();
-    }
   }
 
   /**
    * Create.
    */
+  createPage() {
+    this.page = new Page();
+  }
+
+  createCanvas() {
+    this.canvas = new Canvas();
+  }
+
   createPreloader() {
-    this.preloader = new Preloader();
+    this.preloader = new Preloader({ gl: this.canvas.gl });
 
     this.preloader.preloadPage();
 
@@ -49,6 +56,7 @@ class App {
     this.transition = new Transition({
       onContentReplaced: this.onContentReplaced,
       onLoadPage: () => this.preloader.loadPage(),
+      canvas: this.canvas,
     });
   }
 
@@ -60,9 +68,13 @@ class App {
    * Events.
    */
   async onPreloaded() {
+    this.canvas.show(window.location.pathname);
+
     this.animationManager.create();
 
-    lenis.start();
+    if (window.location.pathname === "/about") {
+      lenis.start();
+    }
   }
 
   onContentReplaced() {

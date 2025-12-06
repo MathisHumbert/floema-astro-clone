@@ -1,0 +1,36 @@
+---
+import type { PrismicLink, AboutHighlightItem } from "../../types/prismic";
+
+interface Props {
+  link: PrismicLink;
+  label?: string;
+  title: string;
+  items: AboutHighlightItem[];
+}
+
+const { link, label, title, items } = Astro.props;
+---
+
+<section class="about__highlight">
+  <div class="about__highlight__wrapper">
+    <a href={link.url}>
+      {label && <p class="about__highlight__label">{label}</p>}
+      <h3 class="about__highlight__title">
+        {title}
+      </h3>
+    </a>
+    <div class="about__highlight__medias">
+      {
+        items.map((media) => (
+          <figure class="about__highlight__media">
+            <img
+              src={media.image.url}
+              alt={media.image.alt}
+              class="about__highlight__media__image"
+            />
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>

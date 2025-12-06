@@ -1,0 +1,31 @@
+---
+import type { Document } from "@prismicio/client/types/documents";
+import type { CollectionData } from "../../../types/prismic";
+
+interface Props {
+  collections: Document<CollectionData>[];
+}
+
+const { collections } = Astro.props;
+---
+
+<astro-home-titles>
+  <div class="home__titles">
+    {
+      collections.map((collection, index) => (
+        <>
+          <div class="home__titles__label">
+            <div class="home__titles__label__text">collection {index}</div>
+          </div>
+          <div class="home__titles__title">
+            <div class="home__titles__title__text">{collection.data.title}</div>
+          </div>
+        </>
+      ))
+    }
+  </div>
+</astro-home-titles>
+
+<script>
+  import("./titles");
+</script>

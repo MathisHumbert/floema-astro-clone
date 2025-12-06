@@ -1,0 +1,34 @@
+---
+import { asHTML } from "@prismicio/helpers";
+import type { PrismicImage, PrismicRichText } from "../../types/prismic";
+
+interface Props {
+  type: "Left" | "Right";
+  label: string;
+  description: PrismicRichText;
+  image: PrismicImage;
+}
+
+const { type, label, description, image } = Astro.props;
+---
+
+<section
+  class={`about__content ${type == "Left" ? "about__content--left" : "about__content--right"}`}
+>
+  <div class="about__content__wrapper">
+    <div class="about__content__box">
+      <p class="about__content__label">{label}</p>
+      <div
+        class="about__content__description"
+        set:html={asHTML(description as any)}
+      />
+    </div>
+    <figure class="about__content__media">
+      <img
+        src={image.url}
+        alt={image.alt}
+        class="about__content__media__image"
+      />
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+---
+import type { AboutGalleryItem } from "../../types/prismic";
+
+interface Props {
+  gallery: AboutGalleryItem[];
+}
+
+const { gallery } = Astro.props;
+---
+
+<section class="about__gallery">
+  <div class="about__gallery__wrapper">
+    {
+      gallery.map((media) => (
+        <figure class="about__gallery__media">
+          <img
+            src={media.image.url}
+            alt={media.image.alt}
+            class="about__gallery__media__image"
+          />
+        </figure>
+      ))
+    }
+  </div>
+</section>
